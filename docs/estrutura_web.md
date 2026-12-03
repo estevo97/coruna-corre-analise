@@ -52,7 +52,7 @@ Nesta vista aparecen as sete carreiras do circuíto. Ao seleccionar unha delas a
 
 Dentro de cada carreira aparece un selector que permite escoller entre as diferentes categorías dispoñibles para consultar as clasificacións.
 
-Para este proxecto interesa a categoría «ABSOLUTA (2008 e anteriores)», que agrupa os participantes adultos.
+Para este proxecto interesa a categoría «ABSOLUTA (ano límite e anteriores)», que agrupa os participantes adultos. O ano límite cambia segundo a edición: 2008 para 2026, 2007 para 2025 e 2006 para 2024. O scraper debe localizar a categoría Absoluta da edición seleccionada, sen asumir un único ano límite.
 
 Ao seleccionala accédese a unha única táboa clasificatoria que permite consultar os resultados filtrados por diferentes subcategorías de idade (Máster 1 Masculino, Máster 2 Masculino, Máster 2 Feminino, etc.).
 

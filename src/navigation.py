@@ -19,7 +19,7 @@ HEADERS = {
 }
 
 ABSOLUTE_PATTERN = re.compile(
-    r"^ABSOLUTA\s*\(2008\s+e\s+anteriores\)$",
+    r"^ABSOLUTA\s*\(\d{4}\s+e\s+anteriores\)$",
     re.IGNORECASE,
 )
 
@@ -208,6 +208,55 @@ class CorunaCorreNavigator:
 
         return list(editions.values())
 
+    def discover_current_editions(self, results_url=None):
+        """Descobre as edicións dispoñibles desde a páxina de resultados."""
+        if results_url is None:
+            results_url = f"{BASE_URL}/es/web/resultado/"
+
+        soup = self.get_soup(results_url)
+
+        if soup is None:
+            return []
+
+        editions = {}
+
+        for link in self.get_links(soup, base_url=results_url):
+            path = urlparse(link["url"]).path
+
+            if not EDITION_PATTERN.search(path):
+                continue
+
+            name = link["text"].strip()
+            year_match = re.search(r"\b(20\d{2})\b", name)
+
+            if year_match is None and "ACTUAL" in name.upper():
+                edition_soup = self.get_soup(link["url"])
+                title = (
+                    edition_soup.title.get_text(" ", strip=True)
+                    if edition_soup and edition_soup.title
+                    else ""
+                )
+                year_match = re.search(r"\b(20\d{2})\b", title)
+
+            if year_match is None:
+                logging.warning(
+                    "Non se puido identificar o ano da edición: %s",
+                    name,
+                )
+                continue
+
+            year = int(year_match.group(1))
+            editions[link["url"]] = {
+                "name": str(year),
+                "url": link["url"],
+            }
+
+        logging.info(
+            "Edicións descubertas desde Resultados: %s",
+            len(editions),
+        )
+        return list(editions.values())
+
     def discover_edition_events(self, edition_url, edition_name=None):
         """Localiza a páxina de eventos dunha edición."""
 
@@ -292,10 +341,7 @@ class CorunaCorreNavigator:
             return None
 
         adult_patterns = [
-            re.compile(
-                r"^ABSOLUTA\s*\(2008\s+e\s+anteriores\)$",
-                re.IGNORECASE,
-            ),
+            ABSOLUTE_PATTERN,
             re.compile(
                 r"^ADULTOS\s*\(NACIDOS EN 1997 Y ANTERIORES\)$",
                 re.IGNORECASE,

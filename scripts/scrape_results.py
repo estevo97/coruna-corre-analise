@@ -78,6 +78,10 @@ def main():
 
     # Descubrir as edicións dispoñibles na web.
     all_editions = navigator.discover_editions()
+    all_editions.extend(navigator.discover_current_editions())
+    all_editions = list({
+        edition["url"]: edition for edition in all_editions
+    }.values())
 
     editions = []
 
