@@ -76,3 +76,14 @@ def test_discover_events_includes_the_event_date():
         "url": event_url,
         "date": date(2026, 3, 14),
     }]
+def test_discover_editions_for_year_excludes_other_years():
+    navigator = CorunaCorreNavigator()
+    navigator.discover_current_editions = lambda: [
+        {"name": "2026", "url": "https://example.com/2026"},
+        {"name": "2025", "url": "https://example.com/2025"},
+        {"name": "2024", "url": "https://example.com/2024"},
+    ]
+
+    assert navigator.discover_editions_for_year(2025) == [
+        {"name": "2025", "url": "https://example.com/2025"},
+    ]

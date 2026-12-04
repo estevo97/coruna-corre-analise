@@ -6,6 +6,7 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 *.log
+data/
 
 
 # Datos persoais e ficheiros brutos

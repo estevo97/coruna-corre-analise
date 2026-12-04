@@ -1,8 +1,7 @@
-"""Descarga os resultados históricos de Coruña Corre por intervalo de anos."""
+"""Descarga os resultados do ano actual ou do anterior."""
 
 import argparse
 import logging
-import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -24,88 +23,34 @@ logging.basicConfig(
 )
 
 
-def parse_arguments():
-    """Le os anos indicados na orde de execución."""
+def parse_arguments(argv=None):
+    """Le se se debe descargar a edición actual ou a do ano anterior."""
     parser = argparse.ArgumentParser(
-        description="Descarga resultados de Coruña Corre por intervalo de anos."
+        description=(
+            "Descarga os resultados do ano actual ou do ano anterior."
+        )
     )
     parser.add_argument(
-        "--desde",
-        type=int,
-        required=True,
-        help="Primeiro ano que se quere descargar.",
+        "--periodo",
+        choices=("actual", "anterior"),
+        default="actual",
+        help="Ano que se quere descargar (por defecto: actual).",
     )
-    parser.add_argument(
-        "--ata",
-        type=int,
-        required=True,
-        help="Último ano que se quere descargar.",
-    )
-
-    args = parser.parse_args()
-
-    if args.desde > args.ata:
-        parser.error("--desde non pode ser posterior a --ata.")
-
-    return args
+    return parser.parse_args(argv)
 
 
-def get_edition_start_year(edition_name):
-    """Obtén o primeiro ano do nome dunha edición."""
-    match = re.search(r"\b(20\d{2})\b", edition_name)
-
-    if match is None:
-        return None
-
-    return int(match.group(1))
-
-
-def main():
-    args = parse_arguments()
-
-    output_file = (
-        OUTPUT_DIR
-        / f"resultados_{args.desde}_{args.ata}.csv"
-    )
-
-    logging.info(
-        "Intervalo solicitado: %s–%s",
-        args.desde,
-        args.ata,
-    )
-
+def scrape_year(year):
+    """Descarga e garda os resultados dunha única edición."""
+    output_file = OUTPUT_DIR / f"resultados_{year}.csv"
+    logging.info("Ano solicitado: %s", year)
     navigator = CorunaCorreNavigator()
     scraper = CorunaCorreResults(navigator)
 
-    # Descubrir as edicións dispoñibles na web.
-    all_editions = navigator.discover_editions()
-    all_editions.extend(navigator.discover_current_editions())
-    all_editions = list({
-        edition["url"]: edition for edition in all_editions
-    }.values())
-
-    editions = []
-
-    for edition in all_editions:
-        year = get_edition_start_year(edition["name"])
-
-        if year is None:
-            logging.warning(
-                "Non se puido identificar o ano da edición: %s",
-                edition["name"],
-            )
-            continue
-
-        if args.desde <= year <= args.ata:
-            editions.append(edition)
+    editions = navigator.discover_editions_for_year(year)
 
     if not editions:
-        logging.warning(
-            "Non se atoparon edicións entre %s e %s.",
-            args.desde,
-            args.ata,
-        )
-        return
+        logging.warning("Non se atopou a edición de %s.", year)
+        return None
 
     print("\n========== EDICIÓNS QUE SE VAN DESCARGAR ==========")
 
@@ -246,6 +191,27 @@ def main():
             f"{item['resultados']} resultados | "
             f"{item['estado']}"
         )
+
+    return output_file if all_results else None
+
+
+def scrape_current_year():
+    """Descarga os resultados do ano actual."""
+    return scrape_year(date.today().year)
+
+
+def scrape_previous_year():
+    """Descarga os resultados do ano anterior."""
+    return scrape_year(date.today().year - 1)
+
+
+def main():
+    args = parse_arguments()
+
+    if args.periodo == "actual":
+        scrape_current_year()
+    else:
+        scrape_previous_year()
 
 
 if __name__ == "__main__":
