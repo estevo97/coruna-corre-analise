@@ -4,6 +4,7 @@ import argparse
 import logging
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -136,6 +137,39 @@ def main():
 
         for event in events:
             event_name = event["name"]
+
+            if "date" in event:
+                event_date = event["date"]
+
+                if event_date is None:
+                    logging.warning(
+                        "Omitindo %s: non se puido verificar a data da carreira.",
+                        event_name,
+                    )
+                    summary.append({
+                        "edicion": edition_name,
+                        "carreira": event_name,
+                        "resultados": 0,
+                        "estado": "Omitida: data non dispoñible",
+                    })
+                    continue
+
+                if event_date > date.today():
+                    logging.info(
+                        "Omitindo %s: aínda non se celebrou (data: %s).",
+                        event_name,
+                        event_date.isoformat(),
+                    )
+                    summary.append({
+                        "edicion": edition_name,
+                        "carreira": event_name,
+                        "resultados": 0,
+                        "estado": (
+                            "Omitida: aínda non celebrada "
+                            f"({event_date.isoformat()})"
+                        ),
+                    })
+                    continue
 
             logging.info("Procesando carreira: %s", event_name)
 

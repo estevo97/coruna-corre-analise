@@ -3,6 +3,7 @@
 import logging
 import re
 import time
+from datetime import date
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -28,6 +29,36 @@ EDITION_PATTERN = re.compile(
 )
 EVENT_PATTERN = re.compile(r"/resultado/evento-\d+/?$")
 COMPETITION_PATTERN = re.compile(r"/resultado/competicion-\d+/?$")
+EVENT_DATE_PATTERN = re.compile(
+    r"\b(?P<day>\d{1,2})\s+de\s+"
+    r"(?P<month>[a-záéíóúüñ]+)\s+de\s+"
+    r"(?P<year>\d{4})\b",
+    re.IGNORECASE,
+)
+
+MONTHS = {
+    "xaneiro": 1,
+    "enero": 1,
+    "febreiro": 2,
+    "febrero": 2,
+    "marzo": 3,
+    "abril": 4,
+    "maio": 5,
+    "mayo": 5,
+    "xuño": 6,
+    "junio": 6,
+    "xullo": 7,
+    "julio": 7,
+    "agosto": 8,
+    "setembro": 9,
+    "septiembre": 9,
+    "outubro": 10,
+    "octubre": 10,
+    "novembro": 11,
+    "noviembre": 11,
+    "decembro": 12,
+    "diciembre": 12,
+}
 
 EVENTS_2012 = [
     {
@@ -313,6 +344,7 @@ class CorunaCorreNavigator:
                 events[link["url"]] = {
                     "name": link["text"],
                     "url": link["url"],
+                    "date": self.discover_event_date(link["url"]),
                 }
 
         logging.info(
@@ -322,6 +354,63 @@ class CorunaCorreNavigator:
         )
 
         return list(events.values())
+
+    def discover_event_date(self, event_url):
+        """Obtén a data da ficha oficial asociada a un evento de resultados."""
+
+        match = re.search(
+            r"/resultado/evento-(\d+)/?$",
+            urlparse(event_url).path,
+        )
+
+        if match is None:
+            logging.warning(
+                "Non se pode localizar a ficha do evento para obter a data: %s",
+                event_url,
+            )
+            return None
+
+        detail_url = urljoin(
+            event_url,
+            f"/es/web/evento/{match.group(1)}/",
+        )
+        soup = self.get_soup(detail_url)
+
+        if soup is None:
+            return None
+
+        schedule = soup.find(id="horarios")
+        date_text = schedule.get_text(" ", strip=True) if schedule else ""
+        date_match = EVENT_DATE_PATTERN.search(date_text)
+
+        if date_match is None:
+            logging.warning(
+                "Non se puido identificar a data na ficha do evento: %s",
+                detail_url,
+            )
+            return None
+
+        month = MONTHS.get(date_match.group("month").casefold())
+
+        if month is None:
+            logging.warning(
+                "Mes non recoñecido na data da carreira en %s",
+                detail_url,
+            )
+            return None
+
+        try:
+            return date(
+                int(date_match.group("year")),
+                month,
+                int(date_match.group("day")),
+            )
+        except ValueError:
+            logging.warning(
+                "Data non válida na ficha do evento: %s",
+                detail_url,
+            )
+            return None
 
     def discover_absolute_category(self, event_url):
         """
