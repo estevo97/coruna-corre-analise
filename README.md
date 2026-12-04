@@ -106,6 +106,15 @@ A figura 2 resume o recorrido dos datos desde a web ata as análises e as entreg
 - Comprobade que o número de filas de cada carreira é coherente co número de páxinas e gardade o resultado en `data/interim/`.
 - Os nomes non se mostran. Nas saídas dos notebooks entregados non debe aparecer ningún nome: cando inspeccionedes os datos, eliminade antes esas columnas.
 
+O script `scripts/scrape_results.py` descarga só a edición do ano actual por defecto. Para descargar a edición do ano anterior, executádeo con `--periodo anterior`:
+
+```bash
+python scripts/scrape_results.py
+python scripts/scrape_results.py --periodo anterior
+```
+
+O CSV resultante gárdase en `data/raw/resultados_<ano>.csv`.
+
 ### 4.4. Avaliade a calidade e limpade
 
 - Facede un perfil de cada carreira con pandas: valores baleiros, formatos, duplicados, valores imposibles e valores que significan o mesmo escritos de forma distinta.

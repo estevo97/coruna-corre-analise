@@ -288,6 +288,22 @@ class CorunaCorreNavigator:
         )
         return list(editions.values())
 
+    def discover_editions_for_year(self, year):
+        """Descobre a edición dun ano concreto na páxina de resultados."""
+
+        editions = [
+            edition
+            for edition in self.discover_current_editions()
+            if edition["name"] == str(year)
+        ]
+
+        logging.info(
+            "Edicións descubertas para %s: %s",
+            year,
+            len(editions),
+        )
+        return editions
+
     def discover_edition_events(self, edition_url, edition_name=None):
         """Localiza a páxina de eventos dunha edición."""
 
