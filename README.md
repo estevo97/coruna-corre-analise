@@ -100,6 +100,7 @@ A figura 2 resume o recorrido dos datos desde a web ata as análises e as entreg
 - Descargade con `requests`, cun `User-Agent` propio e unha pausa de polo menos un segundo entre peticións.
 - Gardade cada páxina en bytes en `data/raw/`. Se xa existe, non a descarguedes de novo.
 - Partindo da páxina da edición actual, descubride as carreiras e a súa categoría Absoluta seguindo as ligazóns.
+- Nas edicións descubertas automaticamente, consultade a data na ficha oficial de cada carreira antes de descargar resultados: omitide as carreiras con data futura e tamén aquelas cuxa data non se poida verificar, deixando constancia no resumo. As edicións históricas definidas manualmente corresponden a anos xa pasados.
 - Percorrede todas as páxinas de cada categoría sen saber de antemán cantas hai.
 - Descargade tamén a lista de inscritos no circuíto.
 - Comprobade que o número de filas de cada carreira é coherente co número de páxinas e gardade o resultado en `data/interim/`.

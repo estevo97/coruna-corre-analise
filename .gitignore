@@ -8,3 +8,8 @@ __pycache__/
 *.log
 
 
+# Datos persoais e ficheiros brutos
+data/raw/*.csv
+# Ficheiros xerados por Python
+*.py[cod]
+# Contornos virtuais
