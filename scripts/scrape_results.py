@@ -141,9 +141,14 @@ def scrape_year(year):
                 event_name=event_name,
             )
 
+                        # guardo los resultados y compruebo si terminé la descarga
             if results:
                 all_results.extend(results)
-                status = "OK"
+
+                if scraper.descarga_completa:
+                    status = "OK"
+                else:
+                    status = "Incompleta"
             else:
                 status = "Sen resultados"
 

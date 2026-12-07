@@ -115,6 +115,18 @@ python scripts/scrape_results.py --periodo anterior
 
 O CSV resultante gárdase en `data/raw/resultados_<ano>.csv`.
 
+#### Extracción da edición anterior
+
+A última descarga da edición de 2025 realizouse o 07/12/2026. Obtivéronse 5857 resultados das sete carreiras do circuíto, gardados no ficheiro `data/raw/resultados_2025.csv`.
+
+Durante as primeiras descargas producíronse erros de conexión que deixaron algunhas carreiras incompletas. Para mellorar este proceso, engadíronse reintentos nas peticións e unha comprobación que permite distinguir no resumo as descargas completas das incompletas.
+
+Tras a última descarga, comprobouse con pandas que o ficheiro contén 5857 filas e 10 columnas, sen valores nulos detectados, filas duplicadas nin dorsais repetidos dentro dunha mesma carreira.
+
+Tamén se executaron as probas automatizadas do proxecto, superando as 10 probas.
+
+Para máis información, consultar [Extracción histórica](docs/extraccion_historica.md).
+
 ### 4.4. Avaliade a calidade e limpade
 
 - Facede un perfil de cada carreira con pandas: valores baleiros, formatos, duplicados, valores imposibles e valores que significan o mesmo escritos de forma distinta.
