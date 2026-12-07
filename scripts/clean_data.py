@@ -186,6 +186,9 @@ def cargar_inscritos():
 
     dataframe = pd.DataFrame(participantes)
 
+    # Garantir que o dorsal sexa unha cadea de texto.
+    dataframe["dorsal"] = dataframe["dorsal"].astype("string")
+
     CLEAN_DIR.mkdir(parents=True, exist_ok=True)
 
     # Gardar inscritos.
@@ -193,6 +196,12 @@ def cargar_inscritos():
         INSCRITOS_FILE,
         index=False,
         encoding="utf-8-sig",
+    )
+
+    # Gardar Parquet.
+    dataframe.to_parquet(
+        INSCRITOS_FILE.with_suffix(".parquet"),
+        index=False,
     )
 
     logging.info(
@@ -208,6 +217,11 @@ def cargar_inscritos():
         INCIDENCIAS_FILE,
         index=False,
         encoding="utf-8-sig",
+    )
+
+    incidencias.to_parquet(
+        INCIDENCIAS_FILE.with_suffix(".parquet"),
+        index=False,
     )
 
     logging.info(
@@ -304,6 +318,12 @@ def limpiar_resultados(year):
         output_file,
         index=False,
         encoding="utf-8-sig",
+    )
+
+    # Guardar Parquet.
+    dataframe.to_parquet(
+        output_file.with_suffix(".parquet"),
+        index=False
     )
 
     logging.info("Limpeza dos resultados finalizada.")
