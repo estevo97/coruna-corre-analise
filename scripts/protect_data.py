@@ -24,6 +24,10 @@ PARTICIPACIONS_FILE = CLEAN_DIR / "participacions.csv"
 CARREIRAS_FILE = CLEAN_DIR / "carreiras.csv"
 INFORME_FILE = CLEAN_DIR / "informe_proteccion_datos.md"
 
+PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+PARTICIPACIONS_FILE = PROCESSED_DIR / "participacions.parquet"
+CARREIRAS_FILE = PROCESSED_DIR / "carreiras.parquet"
+
 COLUMNAS_RESULTADO = [
     "puesto",
     "puesto_sexo",
@@ -553,19 +557,34 @@ def main():
         exist_ok=True,
     )
 
+    # print("Guardando archivos...")
+
+    # participacions.to_csv(
+    #     PARTICIPACIONS_FILE,
+    #     index=False,
+    #     encoding="utf-8",
+    # )
+
+    # catalogo.to_csv(
+    #     CARREIRAS_FILE,
+    #     index=False,
+    #     encoding="utf-8",
+    # )
+
     print("Guardando archivos...")
 
-    participacions.to_csv(
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+
+    participacions.to_parquet(
         PARTICIPACIONS_FILE,
         index=False,
-        encoding="utf-8",
     )
 
-    catalogo.to_csv(
+    catalogo.to_parquet(
         CARREIRAS_FILE,
         index=False,
-        encoding="utf-8",
     )
+
 
     generar_informe(
         original,
