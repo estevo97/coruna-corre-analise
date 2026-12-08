@@ -145,24 +145,40 @@ class CorunaCorreNavigator:
     def get_soup(self, url):
         """Descarga unha páxina respectando o intervalo entre peticións."""
 
-        elapsed = time.monotonic() - self.last_request
+        # permito un máximo de tres intentos si falla la conexión
+        for intento in range(1, 4):
+            elapsed = time.monotonic() - self.last_request
 
-        if elapsed < self.delay:
-            time.sleep(self.delay - elapsed)
+            if elapsed < self.delay:
+                time.sleep(self.delay - elapsed)
 
-        try:
-            response = self.session.get(
-                url,
-                timeout=self.timeout,
-            )
-            self.last_request = time.monotonic()
-            response.raise_for_status()
+            try:
+                response = self.session.get(
+                    url,
+                    timeout=self.timeout,
+                )
+                response.raise_for_status()
 
-            return BeautifulSoup(response.text, "html.parser")
+                return BeautifulSoup(response.text, "html.parser")
 
-        except requests.RequestException as error:
-            logging.warning("Erro ao acceder a %s: %s", url, error)
-            return None
+            except requests.RequestException as error:
+                logging.warning(
+                    "Erro ao acceder a %s (intento %s/3): %s",
+                    url,
+                    intento,
+                    error,
+                )
+
+                # no repito la petición si el error HTTP es permanente
+                if isinstance(error, requests.HTTPError) and error.response is not None:
+                    codigo = error.response.status_code
+                    if codigo < 500 and codigo not in (408, 429):
+                        return None
+
+            finally:
+                self.last_request = time.monotonic()
+
+        return None
 
     @staticmethod
     def get_links(soup, base_url=BASE_URL):

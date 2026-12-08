@@ -1,4 +1,3 @@
-
 """Extracción das clasificacións de Coruña Corre."""
 
 import logging
@@ -12,6 +11,7 @@ class CorunaCorreResults:
 
     def __init__(self, navigator):
         self.navigator = navigator
+        self.descarga_completa = False
 
     @staticmethod
     def extract_rows(soup):
@@ -90,6 +90,9 @@ class CorunaCorreResults:
         current_url = competition_url
         page_number = 1
 
+        # reinicio el estado antes de descargar cada carrera
+        self.descarga_completa = False
+
         while current_url and current_url not in visited_urls:
 
             visited_urls.add(current_url)
@@ -134,6 +137,17 @@ class CorunaCorreResults:
 
             current_url = self.get_next_page(soup, current_url)
             page_number += 1
+
+            # marco la descarga como completa si llego a la última página
+            if current_url is None:
+                self.descarga_completa = True
+
+        # aviso si no conseguí terminar la descarga de la carrera
+        if not self.descarga_completa:
+            logging.warning(
+                "Descarga incompleta en %s",
+                event_name or competition_url,
+            )
 
         logging.info(
             "Total extraído en %s: %s resultados",
