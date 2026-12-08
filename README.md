@@ -115,17 +115,6 @@ python scripts/scrape_results.py --periodo anterior
 
 O CSV resultante gárdase en `data/raw/resultados_<ano>.csv`.
 
-#### Extracción da edición anterior
-
-A última descarga da edición de 2025 realizouse o 07/12/2026. Obtivéronse 5857 resultados das sete carreiras do circuíto, gardados no ficheiro `data/raw/resultados_2025.csv`.
-
-Durante as primeiras descargas producíronse erros de conexión que deixaron algunhas carreiras incompletas. Para mellorar este proceso, engadíronse reintentos nas peticións e unha comprobación que permite distinguir no resumo as descargas completas das incompletas.
-
-Tras a última descarga, comprobouse con pandas que o ficheiro contén 5857 filas e 10 columnas, sen valores nulos detectados, filas duplicadas nin dorsais repetidos dentro dunha mesma carreira.
-
-Tamén se executaron as probas automatizadas do proxecto, superando as 10 probas.
-
-Para máis información, consultar [Extracción histórica](docs/extraccion_historica.md).
 
 ### 4.4. Avaliade a calidade e limpade
 
@@ -446,10 +435,23 @@ A extracción depende da dispoñibilidade da páxina web de resultados e da esta
 Tamén é importante comprobar que se percorren todas as páxinas da clasificación e que non se gardan resultados parciais como se fosen unha descarga completa.
 
 
-#### O3. Edición anterior do circuíto
+## EXTRA | Extracción da edición anterior
 
-- Descargade unha edición anterior do circuíto desde o histórico da web. Se o formato cambia, adaptade o código sen duplicalo.
-- Comparade as dúas edicións: participación por sexo e categoría, persoas que repiten dun ano a outro e evolución dos tempos.
+## EXTRA | Extracción da edición anterior
+
+Desenvolveuse un proceso automatizado para recuperar os resultados da edición anterior da San Silvestre da Coruña, correspondente ao ano 2025. A extracción abrangue as sete carreiras que forman parte do circuíto e permite conservar os resultados históricos para a súa posterior análise.
+
+A última descarga completa realizouse o 07/12/2026 e permitiu obter un total de **5.857 resultados**, almacenados no ficheiro `data/raw/resultados_2025.csv`. O proceso percorre as distintas páxinas de resultados e incorpora mecanismos de control para detectar posibles interrupcións durante a descarga.
+
+Durante as primeiras execucións identificáronse erros de conexión que provocaban que algunhas carreiras quedasen incompletas. Para solucionar este problema, engadíronse reintentos nas peticións HTTP e unha comprobación do estado de cada descarga. Deste xeito, o proceso permite distinguir entre extraccións completas e incompletas, evitando interpretar automaticamente os resultados parciais como unha descarga satisfactoria.
+
+Unha vez completada a extracción, realizouse unha validación dos datos mediante pandas. O ficheiro resultante contén **5.857 filas e 10 columnas**, sen valores nulos nin filas duplicadas. Tampouco se detectaron dorsais repetidos dentro dunha mesma carreira, tendo en conta que un mesmo participante pode aparecer en distintas probas do circuíto.
+
+Ademais, adaptáronse as probas existentes á busca de edicións por ano e incorporáronse novos casos para verificar as descargas completas e incompletas, así como os fallos durante a obtención das páxinas de resultados. Tamén se comprobou que o resumo distingue correctamente os distintos estados das descargas. A execución da suite automatizada finalizou correctamente, con 10 probas superadas.
+
+O ficheiro CSV non se incorpora ao repositorio, xa que contén datos persoais dos participantes. Consérvase localmente no directorio `data/raw/`.
+
+Para coñecer os detalles da implementación, o procedemento de extracción, as comprobacións realizadas e as limitacións identificadas, consultar a documentación específica: [Extracción histórica](docs/extraccion_historica.md).
 
 #### O4. Clasificación do circuíto
 
