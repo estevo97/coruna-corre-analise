@@ -15,18 +15,22 @@ from dotenv import load_dotenv
 # ============================================================
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-CLEAN_DIR = PROJECT_ROOT / "data" / "clean"
-ENV_FILE = PROJECT_ROOT / ".env"
 
-INPUT_FILE = CLEAN_DIR / "resultados_integrados_2026.parquet"
-
-PARTICIPACIONS_FILE = CLEAN_DIR / "participacions.csv"
-CARREIRAS_FILE = CLEAN_DIR / "carreiras.csv"
-INFORME_FILE = CLEAN_DIR / "informe_proteccion_datos.md"
+INTEGRACION_DIR = (
+    PROJECT_ROOT / "data" / "clean" / "integracion"
+)
 
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+
+ENV_FILE = PROJECT_ROOT / ".env"
+
+# Datos de entrada
+INPUT_FILE = INTEGRACION_DIR / "resultados_integrados_2026.parquet"
+
+# Datos de salida
 PARTICIPACIONS_FILE = PROCESSED_DIR / "participacions.parquet"
 CARREIRAS_FILE = PROCESSED_DIR / "carreiras.parquet"
+INFORME_FILE = PROCESSED_DIR / "informe_proteccion_datos.md"
 
 COLUMNAS_RESULTADO = [
     "puesto",
@@ -34,6 +38,7 @@ COLUMNAS_RESULTADO = [
     "puesto_categoria",
     "tiempo",
 ]
+
 
 
 # ============================================================
@@ -490,10 +495,10 @@ datos integrados para auditoría.
 
 ### 4. Minimización de datos
 
-La tabla `participacions.csv` no contiene nombres,
+La tabla `participacions.parquet` no contiene nombres,
 apellidos ni dorsales.
 
-La tabla `carreiras.csv` conserva los datos identificativos
+La tabla `carreiras.parquet` conserva los datos identificativos
 de las competiciones, necesarios para contextualizar
 los resultados.
 
@@ -551,25 +556,6 @@ def main():
         secret,
         catalogo,
     )
-
-    CLEAN_DIR.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
-    # print("Guardando archivos...")
-
-    # participacions.to_csv(
-    #     PARTICIPACIONS_FILE,
-    #     index=False,
-    #     encoding="utf-8",
-    # )
-
-    # catalogo.to_csv(
-    #     CARREIRAS_FILE,
-    #     index=False,
-    #     encoding="utf-8",
-    # )
 
     print("Guardando archivos...")
 

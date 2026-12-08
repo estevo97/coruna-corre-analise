@@ -8,3 +8,4 @@ requests>=2.31.0
 python-dotenv>=1.0.1
 pytest>=8.0.0
 pyarrow==26.0.1
+nbconvert>=7.0.0
