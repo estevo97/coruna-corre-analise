@@ -285,6 +285,22 @@ Para cada entrega, o arquivo debe ir dentro de `output/` e debe incluír unha ex
 - que técnicas se usaron (agregación, xeneralización, pseudonimización, HMAC, eliminación de dorsais ou nomes);
 - por que esa versión é adecuada para ese destinatario.
 
+### Entregas preparadas
+
+O script `scripts/create_destination_deliveries.py` crea os seguintes paquetes:
+
+- `output/prensa/`: cifras agregadas por carreira, sexo e categoría ampla. Non contén persoas identificables nin pseudónimos individuais.
+- `output/investigacion/`: unha fila por participación cun identificador HMAC-SHA256, categorías xeneralizadas e cálculo de `k`. Os grupos con `k < 5` elimínanse.
+- `output/organizacion/`: unha táboa restrinxida con carreira, dorsal e posto para xestión operativa. Non contén nomes nin apelidos e non debe reenviarse a terceiros.
+
+O script pode executarse de novo con:
+
+```bash
+python scripts/create_destination_deliveries.py
+```
+
+Cada cartafol inclúe un `README.md` específico co contido, as técnicas aplicadas e os límites da entrega.
+
 ## 4.8. Documentade
 
 O README debe incluír toda a documentación do proxecto para que calquera persoa poida reproducir o fluxo, comprender as decisións e revisar o traballo. Neste apartado recóllense os elementos mínimos que deben aparecer no documento final.
