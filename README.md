@@ -1,520 +1,278 @@
 # Coruña Corre
 
-Proxecto de análise de datos de carreiras populares de Coruña, centrado na extracción automatizada, limpeza, integración e análise de resultados e participantes.
+## 1. Obxectivos e alcance
 
-## 1. Obxectivos
+O obxectivo é construír un proceso reproducible que permita estudar a participación e o rendemento deportivo, distinguindo entre as persoas inscritas no circuíto completo e as que corren por proba. Tamén buscamos preparar entregas adaptadas a diferentes destinatarios sen divulgar información persoal innecesaria.
 
-- Extraer de forma automática e responsable os resultados de varias carreiras desde unha web pública, minimizando a carga sobre o sitio e respectando as súas condicións de uso.
-- Avaliar a calidade dos datos con pandas, documentar os problemas detectados e aplicar procesos de limpeza e validación para mellorar a súa fiabilidade.
-- Integrar a información de resultados e participantes nun mesmo fluxo de traballo, permitindo relacionar as persoas entre distintas carreiras.
-- Responder preguntas sobre participación, rendemento e evolución dos corredores mediante análise con pandas e visualizacións gráficas.
-- Protexer os datos persoais do proxecto aplicando medidas de pseudonimización, xeneralización e agregación para evitar a identificación directa de individuos.
-- Traballar de forma colaborativa con GitHub, usando issues, ramas, pull requests e revisións para manter un fluxo de traballo ordenado e reproducible.
+A análise principal corresponde á edición de 2026 e céntrase na categoría Absoluta e nas categorías adultas. Como traballo complementario, recuperamos os resultados de 2025 e incorporamos un proceso de extracción, limpeza e cruzamento coa San Silvestre da Coruña.
 
-## 2. Descrición do proxecto
+## 2. Fontes de datos
 
-Este proxecto combina tres etapas principais:
+| Fonte                                                                                        | Información                                             | Obtención                               |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------- |
+| [Coruña Corre](https://corunacorre.com/)                                                     | Resultados, postos, dorsais, nomes, categorías e tempos | Extracción das páxinas de clasificación |
+| [Listado de inscritos](https://corunacorre.com/es/web/inscripcion/listado/)                  | Inscricións no circuíto, dorsal e estado                | Descarga das páxinas HTML               |
+| [Regulamento de 2026](data/externos/reglamento_coruna_corre_2026.pdf)                        | Categorías, distancias e normas                         | Consulta do PDF oficial                 |
+| [San Silvestre da Coruña](https://sansilvestrecoruna.com/es/web/resultado/competicion-16683) | Resultados da competición                               | Extracción da clasificación paxinada    |
 
-1. Adquisición de datos mediante scraping de fontes públicas.
-2. Preparación e limpeza dos datos para garantir a súa calidade e consistencia.
-3. Análise de participación e rendemento, coa xeración de gráficos e informes.
+A descarga histórica completa realizouse o 07/12/2026. Os datos das webs poden cambiar, polo que unha nova extracción non ten por que devolver exactamente os mesmos resultados.
 
-A idea final é construír un pipeline reproducible que transforme datos brutos en información útil para a investigación, a prensa ou a organización de eventos deportivos.
-
-A selección do contido debe centrarse na categoría Absoluta e nas súas subcategorías adultas, excluíndo infantís e xuvenís. Ademais, a última carreira do circuíto non se debe incluir se aínda non se correu.
-
-## 3. Fontes de datos
-
-### 3.1. Resultados de carreiras
-
-- Fonte: `corunacorre.com`
-- Contido: para cada carreira dispónse de información sobre categoría, posto, dorsal, nome, sexo, tempo e clasificación.
-- Obtención: scraping automatizado das páxinas de resultados de cada proba.
-
-### 3.2. Inscritos no circuíto
-
-- Fonte: `corunacorre.com`
-- Contido: lista de persoas inscritas no circuíto completo, con datos de identificación e participación.
-- Obtención: scraping da lista de inscritos publicada na web.
-
-### 3.3. Regulamento do circuíto
-
-- Fonte: PDF publicado na web do circuíto.
-- Contido: categorías, distancias e normas do circuíto.
-- Obtención: lectura do documento PDF e extracción da información relevante, con tratamento manual ou automatizado segundo o formato.
-
-## 4. Tarefas da parte base
-
-Traballaremos nun repositorio chamado `p2-coruna-corre/`, seguindo a estrutura do P1 e ampliándoa coas carpetas necesarias para o tratamento dos datos. A estrutura debe incluír, como mínimo, os directorios:
-
-- `data/raw/`: datos brutos descargados da web
-- `data/interim/`: táboas extraídas que aínda conservan nomes, formatos ou campos non normalizados
-- `data/clean/`: datos limpos e listos para análise
-- `data/externos/`: ficheiros creados polo equipo ou provenientes de fontes externas relevantes
-- `src/` ou notebooks: código e análise
-- `output/`: gráficos, informes e resultados finais
-
-O obxectivo desta parte é construír a base do pipeline de datos desde a web ata as análises. Para iso, o traballo pode repartirse en varios notebooks numerados, cada un dedicado a unha fase concreta do proceso, por exemplo:
-
-- Notebook 1: adquisición e exploración inicial dos datos
-- Notebook 2: extracción de resultados das carreiras
-- Notebook 3: extracción da lista de inscritos
-- Notebook 4: limpeza e normalización de campos
-- Notebook 5: integración das fontes de datos
-- Notebook 6: preparación de táboas intermedias e análise inicial
-- Notebook 7: elaboración de gráficos e resumo de resultados
-
-A tarefa principal consiste en:
-
-- extraer automaticamente os resultados das carreiras da web;
-- gardar os datos en `data/raw/` e `data/interim/`;
-- limpar e transformar os ficheiros para preparar unha base de datos consistente;
-- integrar a información de carreiras, participantes e regras do circuíto;
-- documentar o proceso e os problemas de calidade dos datos;
-- preparar a base para responder preguntas sobre participación, rendemento e evolución no circuíto;
-- traballar só coa categoría Absoluta e as súas subcategorías adultas, excluíndo infantís e xuvenís;
-- ignorar a última carreira do circuíto se aínda non se correu;
-- navegar por edición → carreira → categoría e seleccionar as categorías relevantes polo texto da ligazón, non pola posición nin por un número fixo.
-
-Ademais, os datos persoais deben tratarse de forma responsable: aplicar pseudonimización, agregación ou xeneralización sempre que sexa posible, evitando a exposición de información sensible en informes públicos.
-
-A figura 2 resume o recorrido dos datos desde a web ata as análises e as entregas, mostrando como os ficheiros brutos se transforman en táboas intermedias, datos limpos e, finalmente, resultados analíticos listos para presentar.
-
-### 4.1. Organizade o traballo en GitHub
-
-- Creade un repositorio do grupo e protexed a rama `main`: ningunha persoa pode facer push directo, e todo o cambio debe entrar mediante pull request.
-- Rexistrade cada tarefa como unha issue, con persoal responsable asignado.
-- Traballade cada issue nunha rama propia e abride unha pull request que a peche mediante a referencia `Closes #n`.
-- Cada pull request debe ser revisado por outra persoa do grupo antes de integralo: debe haber comentarios sobre o código, cambios pedidos se fai falla e aprobación final.
-- Repartide o traballo de maneira equilibrada: todas as persoas do grupo deben ter issues, commits, pull requests e revisións propias.
-- Mantede un fluxo de traballo claro e reproducible, garantindo que cada cambio teña un responsable, unha revisión e unha validación previa á fusión.
-
-### 4.2. Antes de descargar
-
-- Comprobade se a web ten `robots.txt` e que di. Se non o ten, explicade que significa iso e que outras normas seguen aplicándose.
-- Lede o aviso legal da web e o apartado de protección de datos do regulamento.
-- No README, nunha sección de `Legalidade e protección de datos`, explicade: que datos persoais hai, para que os ides usar e que medidas aplicades.
-
-### 4.3. Obtede os resultados
-
-- Descargade con `requests`, cun `User-Agent` propio e unha pausa de polo menos un segundo entre peticións.
-- Gardade cada páxina en bytes en `data/raw/`. Se xa existe, non a descarguedes de novo.
-- Partindo da páxina da edición actual, descubride as carreiras e a súa categoría Absoluta seguindo as ligazóns.
-- Nas edicións descubertas automaticamente, consultade a data na ficha oficial de cada carreira antes de descargar resultados: omitide as carreiras con data futura e tamén aquelas cuxa data non se poida verificar, deixando constancia no resumo. As edicións históricas definidas manualmente corresponden a anos xa pasados.
-- Percorrede todas as páxinas de cada categoría sen saber de antemán cantas hai.
-- Descargade tamén a lista de inscritos no circuíto.
-- Comprobade que o número de filas de cada carreira é coherente co número de páxinas e gardade o resultado en `data/interim/`.
-- Os nomes non se mostran. Nas saídas dos notebooks entregados non debe aparecer ningún nome: cando inspeccionedes os datos, eliminade antes esas columnas.
-
-O script `scripts/scrape_results.py` descarga só a edición do ano actual por defecto. Para descargar a edición do ano anterior, executádeo con `--periodo anterior`:
-
-```bash
-python scripts/scrape_results.py
-python scripts/scrape_results.py --periodo anterior
-```
-
-O CSV resultante gárdase en `data/raw/resultados_<ano>.csv`.
-
-
-### 4.4. Avaliade a calidade e limpade
-
-- Facede un perfil de cada carreira con pandas: valores baleiros, formatos, duplicados, valores imposibles e valores que significan o mesmo escritos de forma distinta.
-- Separade a información mesturada: a columna de posto por sexo inclúe o sexo e o posto (M-3); a de posto por categoría inclúe a categoría, o sexo e o posto (MS2M-1).
-- Convertede os tempos a segundos e decidide que facer cos tempos que faltan ou son imposibles. Non os borredes sen máis: marcádeos e explicade a decisión.
-- Decidide como tratar as categorías especiais (por exemplo, `Especial` ou `Sen categoría`).
-- Redactade un informe de calidade cunha táboa: problema · dimensión (completitude, validez, consistencia, unicidade, exactitude) · carreiras afectadas · cantas filas · como o detectastes · que decidistes.
-
-### 4.5. Integrade os datos
-
-- Unide todas as carreiras nunha soa táboa, cunha columna que identifique a carreira e a súa orde no circuíto.
-- Cruzade os resultados coa lista de inscritos para saber, en cada participación, se a persoa está inscrita no circuíto ou corre por proba.
-- Ligade as persoas entre carreiras seguindo a seguinte lógica de decisión:
-  1. Se a persoa está na lista de inscritos, usase a clave do dorsal fixa do circuíto.
-  2. Se non está na lista, comprobase se o dorsal é fiable para esa carreira.
-  3. Se o dorsal non é fiable, usase o nome normalizado (maiúsculas, sen tildes, sen espazos dobres).
-  4. Se a coincidencia segue sendo ambigua, tratase como caso dubidoso e rexistrase na análise de erros.
-- Explicade os erros posibles da ligazón: falsos positivos (dúas persoas tomadas como unha) e falsos negativos (a mesma persoa tomada como dúas). Indicade cantos casos dubidosos atopastes e que decidistes.
-- Pseudonimizade: substituíde a persoa por un código calculado con `HMAC-SHA256` e unha chave secreta gardada en `.env`, que non se sube ao repositorio. Todo o grupo debe usar a mesma chave: compartídea por un canal privado, nunca no repositorio.
-- Gardade en `data/clean/` unha táboa `participacions.csv` (unha fila por persoa e carreira) sen nomes nin dorsais, e unha táboa `carreiras.csv` (unha fila por carreira). Comprobade que non perdedes nin duplicades filas ao unir.
-
-```python
-import hmac, hashlib
-
-codigo = hmac.new(CHAVE, clave_persoa.encode(), hashlib.sha256).hexdigest()[:12]
-```
-
-Este proceso queda resumido na seguinte decisión:
-
-- resultaos da carreira + lista de inscritos
-- ¿está na lista de inscritos?
-- si → clave do dorsal
-- non → ¿o dorsal é fiable?
-- si → clave do dorsal
-- non → nome normalizado
-- aplica HMAC-SHA256 para pseudonimizar
-- garda `carreiras.csv` e `participacions.csv`
-
-## 5. Legalidade e protección de datos
-
-Neste proxecto trátase información de persoas participantes en carreiras populares, polo que é necesario aplicar un enfoque responsable e conforme coas normas de protección de datos.
-
-### 5.1. Que datos persoais aparecen
-
-Os datos que poden aparecer na web e nos ficheiros de traballo poden incluír:
-- nome e apelidos;
-- categoría, sexo, idade ou rango de idade;
-- resultados de competición;
-- dorsal e datos de participación;
-- información asociada ás carreiras en que participa cada persoa.
-
-### 5.2. Para que os vamos usar
-
-Este proxecto usa eses datos exclusivamente para:
-- analizar participación e rendemento;
-- comparar resultados por categoría e tempada;
-- elaborar gráficos e estatísticas agregadas;
-- producir informes e conclusións sobre o circuíto.
-
-Non se pretende identificar individuos para fins comerciais, de seguimento nin de uso non autorizado.
-
-### 5.3. Medidas que aplicamos
-
-- Eliminación previa de nomes en saídas públicas ou notebooks entregados.
-- Pseudonimización ou xeneralización sempre que sexa posible.
-- Uso de agregación en gráficos e informes para evitar a identificación individual.
-- Redución ao mínimo dos campos necesarios.
-- Non exposición de información sensible en documentos públicos.
-- Tratamento dos datos só dentro do ámbito do proxecto e con finalidade académica.
-
-## 6. Estrutura do repositorio
+## 3. Estrutura do repositorio
 
 ```text
 coruna-corre-analise/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── .env.example
-├── src/
-│   ├── __init__.py
-│   ├── config.py
-│   ├── scraper.py
-│   ├── preprocess.py
-│   ├── merge_data.py
-│   ├── analysis.py
-│   └── utils.py
-├── scripts/
-│   ├── run_pipeline.py
-│   └── fetch_data.py
 ├── data/
-│   ├── raw/
-│   ├── interim/
-│   ├── clean/
-│   └── externos/
+│   ├── raw/          # datos orixinais e HTML
+│   ├── interim/      # espazo para datos intermedios
+│   ├── clean/        # datos limpos, integración e incidencias
+│   ├── processed/    # táboas de análise e informes locais
+│   └── externos/     # documentación e fontes externas
+├── docs/             # documentación técnica
+├── notebooks/        # exploración e análise
 ├── output/
 │   ├── charts/
-│   └── reports/
-├── notebooks/
-│   └── exploratory.ipynb
-├── tests/
-│   ├── __init__.py
-│   └── test_preprocess.py
-├── docs/
-│   └── architecture.md
-└── LICENSE
+│   ├── reports/
+│   ├── prensa/
+│   ├── investigacion/
+│   └── organizacion/
+├── scripts/          # etapas do procesamento
+├── src/              # navegación e extracción de resultados
+├── tests/            # probas automatizadas
+├── .env.example
+├── .gitignore
+├── requirements.txt
+└── README.md
 ```
 
-## 7. Requisitos
+Os directorios de datos xerados localmente poden non existir ao clonar o repositorio. Os scripts crean os directorios de saída que necesitan. Os datos brutos e os ficheiros de traballo con información persoal non se deben subir a GitHub.
 
-- Python 3.10+
-- `pip`
-- Git
+## 4. Instalación e configuración
 
-## 8. Instalación
+Necesitamos Git, Python (recoméndase 3.12, versión utilizada nas probas da extracción histórica) e pip.
 
 ```bash
-python -m venv .venv
+git clone https://github.com/estevo97/coruna-corre-analise.git
+cd coruna-corre-analise
+python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-## 9. Execución
+As dependencias inclúen requests, BeautifulSoup, lxml, pandas, NumPy, PyArrow, Matplotlib, seaborn, python-dotenv, pytest e nbconvert. Para executar os notebooks en Jupyter, instalar tamén:
 
 ```bash
-python scripts/run_pipeline.py
+python -m pip install jupyter
 ```
 
-## 10. Analizade
+Para a protección dos datos é necesario crear un ficheiro `.env` na raíz do proxecto coa variable `HMAC_SECRET`. O segredo debe ter polo menos 32 bytes. Pódese xerar un valor aleatorio con:
 
-Respondede cada pregunta con pandas, cun resultado, unha gráfica (título, eixos con unidades e lenda se fai falta) e unha frase de interpretación. Se os datos non permiten concluír algo, dicídeo.
+```bash
+python -c 'import secrets; print(secrets.token_hex(32))'
+```
 
-### Participación
+Gardar o valor xerado no ficheiro `.env` co formato `HMAC_SECRET=valor_xerado`, substituíndo `valor_xerado` polo segredo real. O equipo debe utilizar o mesmo segredo para obter identificadores compatibles. Non se debe publicar nin incluír nun commit.
 
-1. Participantes por sexo en cada carreira e evolución ao longo do circuíto.
-2. Distribución por categorías de idade e diferenza entre sexos dentro de cada categoría.
+## 5. Execución do pipeline
 
-### Inscritos no circuíto e corredores por proba
+Os comandos seguintes execútanse desde a raíz do repositorio, co entorno virtual activado.
 
-1. En cada carreira, que porcentaxe de participantes están inscritos no circuíto e que porcentaxe corren por proba? Cambia ao longo do ano?
-2. En cantas carreiras participa de media unha persoa inscrita no circuíto? Cantas corren todas as carreiras, cantas abandonan e en que momento?
+### 5.1. Extracción
 
-1. Repiten as persoas que corren por proba? Hai quen corre varias carreiras sen inscribirse no circuíto?
-2. Hai diferenzas por sexo e categoría entre inscritos no circuíto e corredores por proba?
-3. Os inscritos no circuíto quedan en mellores postos que os corredores por proba?
+```bash
+python scripts/scrape_results.py --periodo actual
+python scripts/scrape_inscritos.py
+```
 
-### Rendemento
+Na edición de 2026, o primeiro comando xera `data/raw/resultados_2026.csv`. O segundo garda as páxinas HTML en `data/raw/inscritos/`. O parámetro `actual` depende do ano de execución; para reproducir a análise de 2026 noutro ano é necesario dispoñer dos datos desa edición. O proceso de limpeza principal está configurado para 2026.
 
-1. Distribución dos tempos por categoría e sexo.
-2. Quen mellora máis entre a primeira e a última carreira en que participa? Melloran máis os inscritos no circuíto?
+### 5.2. Limpeza
 
-Pista para a pregunta 9: os percorridos non son idénticos, así que comparar tempos directamente pode enganar. Probade a usar a posición relativa de cada persoa na carreira (o seu percentil dentro do seu sexo) e comparádea coa mellora en tempo. Explicade que medida escollestes e por que.
+```bash
+python scripts/clean_data.py
+```
 
-## 11. Protexede os datos segundo o destinatario
+Seleccionar a opción `1` para executar a limpeza completa. Xéranse `data/clean/primer_filtro/inscritos.parquet` e `data/clean/primer_filtro/resultados_2026.parquet`, ademais dos ficheiros de incidencias.
 
-Preparade unha entrega distinta para cada un destes destinatarios e gardádeas en `output/`. Para cada unha, explicade no README que datos contén, que técnicas aplicastes e por que.
+### 5.3. Integración
 
-| Destinatario | Que necesita | Que se espera |
-|---|---|---|
-| Nota de prensa ou web municipal | Cifras de participación por carreira, sexo e categoría | Só táboas agregadas, sen ningunha persoa identificable |
-| Equipo de investigación sobre rendemento deportivo | Datos fila a fila para estudar a evolución das persoas ao longo do circuíto | Pseudonimización con HMAC-SHA256, cuasi-identificadores xeneralizados e `k` calculado e explicado |
-| Organización do circuíto | Saber quen corre cada carreira para xestionar o circuíto | Xustificación de que datos son necesarios e cales non, e que non se poden reenviar a terceiros |
+```bash
+python scripts/integrate_data.py
+```
 
-Para cada entrega, o arquivo debe ir dentro de `output/` e debe incluír unha explicación breve sobre:
+Relaciona os resultados coa lista de inscritos e garda os datos integrados en `data/clean/integracion/resultados_integrados_2026.parquet`. Tamén garda resultados sen inscrito, casos dubidosos e información de auditoría.
 
-- que datos contén;
-- que nivel de agregación ou anonimización aplica;
-- que técnicas se usaron (agregación, xeneralización, pseudonimización, HMAC, eliminación de dorsais ou nomes);
-- por que esa versión é adecuada para ese destinatario.
+### 5.4. Protección
 
-### Entregas preparadas
+```bash
+python scripts/protect_data.py
+```
 
-O script `scripts/create_destination_deliveries.py` crea os seguintes paquetes:
+A partir dos resultados integrados e do segredo de `.env`, xera:
 
-- `output/prensa/`: cifras agregadas por carreira, sexo e categoría ampla. Non contén persoas identificables nin pseudónimos individuais.
-- `output/investigacion/`: unha fila por participación cun identificador HMAC-SHA256, categorías xeneralizadas e cálculo de `k`. Os grupos con `k < 5` elimínanse.
-- `output/organizacion/`: unha táboa restrinxida con carreira, dorsal e posto para xestión operativa. Non contén nomes nin apelidos e non debe reenviarse a terceiros.
+- `data/processed/participacions.parquet`: unha fila por participación, con identificadores pseudónimos.
+- `data/processed/carreiras.parquet`: catálogo de carreiras e orde no circuíto.
+- `data/processed/informe_proteccion_datos.md`: comprobacións e decisións de protección.
 
-O script pode executarse de novo con:
+### 5.5. Análise
+
+```bash
+jupyter notebook
+```
+
+Abrir `notebooks/analisis_participacion_rendimiento.ipynb` e executar as celas en orde, utilizando o entorno virtual do proxecto. O notebook le os dous Parquet anteriores, prepara as variables e xera as táboas e gráficas da análise. As rutas relativas están preparadas para o directorio `notebooks/`.
+
+O notebook `notebooks/scrapping_inscritos.ipynb` recolle a exploración inicial dos inscritos e dos resultados. É documentación do proceso de desenvolvemento; non é un paso obrigatorio do pipeline actual, xa que os scripts realizan a limpeza e integración.
+
+### 5.6. Entregas
 
 ```bash
 python scripts/create_destination_deliveries.py
 ```
 
-Cada cartafol inclúe un `README.md` específico co contido, as técnicas aplicadas e os límites da entrega.
+Xera os ficheiros para prensa, investigación e organización en `output/`. Antes de compartilos hai que comprobar que o destinatario está autorizado e que o contido non inclúe datos innecesarios.
 
-## 4.8. Documentade
+## 6. Extracción e calidade dos datos
 
-O README debe incluír toda a documentación do proxecto para que calquera persoa poida reproducir o fluxo, comprender as decisións e revisar o traballo. Neste apartado recóllense os elementos mínimos que deben aparecer no documento final.
+O scraper de Coruña Corre localiza a edición, as carreiras e a categoría Absoluta. Percorre as páxinas seguindo a ligazón á seguinte páxina, sen establecer previamente o número de páxinas. Nas edicións descubertas automaticamente, omite as carreiras futuras ou con data non verificada. As peticións incorporan pausas e o scraper de resultados permite ata tres intentos ante fallos de conexión.
 
-### Descrición do proxecto e das fontes
+Durante a limpeza utilizamos pandas para revisar os formatos, detectar incidencias e preparar os datos para a integración. As principais decisións foron:
 
-- Descrición do proxecto: finalidade, alcance, fonte dos datos e contexto do circuíto de carreiras de Coruña.
-- Fontes de datos:
-  - Resultados de carreiras: `https://www.corunacorre.com` (ou URL exacta da edición/resultado consultada)
-  - Lista de inscritos: `https://www.corunacorre.com`
-  - Regulamento do circuíto: PDF publicado na web do circuíto
-- Data de descarga:
-  - `DD/MM/AAAA` da última descarga realizada
-  - indicar se foi unha única descarga ou varias iteracións
+| Problema                                                       | Dimensión              | Tratamento                                                                                    |
+| -------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------- |
+| Nomes con espazos ou diferenzas de maiúsculas                  | Consistencia           | Normalización de nomes e apelidos                                                             |
+| Identidades ausentes ou marcadores como `Sin Datos del Dorsal` | Completitude           | Representación como valores nulos                                                             |
+| Dorsais con valor cero ou repetidos                            | Unicidade e validez    | Detección e auditoría antes de relacionar identidades                                         |
+| Tempos en formato texto                                        | Consistencia e validez | Conversión a duración; revisión dos tempos no notebook e conversión a segundos para a análise |
+| Postos e categorías con información combinada                  | Consistencia           | Preparación de variables de sexo, categoría e posto nas etapas posteriores                    |
+| Coincidencias de identidade ambiguas                           | Exactitude             | Rexistro separado e tratamento conservador                                                    |
 
-### Execución paso a paso
+Non se considera que dúas persoas sexan a mesma só por compartir un nome. Os ficheiros de incidencias e os informes xerados permiten revisar os casos concretos e as cantidades de cada execución sen publicar os datos identificativos.
 
-1. Crear o entorno virtual.
-2. Instalar as dependencias.
-3. Crear o ficheiro `.env` co seguinte formato:
+## 7. Integración e protección dos datos
+
+A integración utiliza o dorsal e o nome normalizado para relacionar resultados e inscritos. Revísanse os dorsais non fiables, as coincidencias múltiples e os casos nos que non se pode confirmar a identidade. Mantense un identificador técnico de fila para comprobar que a integración non perde nin multiplica resultados.
+
+A protección distingue entre identidades vinculables entre carreiras e rexistros `solo_carrera`, que non se poden relacionar con suficiente seguridade. Utilizamos HMAC-SHA256 cun segredo privado para crear identificadores pseudónimos. Isto permite estudar a evolución dos participantes sen utilizar directamente os seus nomes.
+
+A pseudonimización non é unha anonimización irreversible. Unha coincidencia incorrecta pode unir dúas persoas distintas (falso positivo), e unha coincidencia non detectada pode separar participaciones da mesma persoa (falso negativo). Por iso os casos dubidosos non se deben interpretar como identidades confirmadas.
+
+Na exploración inicial comprobouse que o `robots.txt` de Coruña Corre non estaba dispoñible. Isto non implica permiso ilimitado para extraer ou reutilizar datos. Deben respectarse as condicións de uso, limitar as peticións e ter en conta o RGPD e a LOPDGDD. Os datos persoais utilízanse para a finalidade académica do proxecto e deben conservarse con acceso restrinxido. Non se deben mostrar nomes nas saídas públicas dos notebooks nin publicar os ficheiros brutos.
+
+## 8. Análise e resultados
+
+O notebook de análise une as participacións co catálogo de carreiras e utiliza agrupacións, porcentaxes, medianas e percentís. As gráficas permiten comparar a participación por sexo e categoría, o tipo de inscrición e a evolución do rendemento.
+
+### Participación
+
+- Nas sete carreiras analizadas, a participación masculina foi superior á feminina. A participación descendeu en xeral, aínda que houbo un repunte na cuarta carreira.
+- A participación feminina pasou de 558 a 165 e a masculina de 928 a 390 entre a primeira e a última carreira.
+- A categoría SNR foi a que rexistrou máis participacións: 732 femininas e 1.071 masculinas. Excluíronse da gráfica 18 rexistros sen categoría nin sexo identificado.
+- Os inscritos no circuíto representan a maioría das participacións en case todas as categorías. En MS3 e MS4 superan o 80 %.
+
+### Rendemento
+
+| Indicador                                                                   |    Resultado |
+| --------------------------------------------------------------------------- | -----------: |
+| Percentil medio de posto xeral dos inscritos no circuíto                    |        53,22 |
+| Percentil medio de posto xeral dos inscritos por proba                      |        42,01 |
+| Inscritos no circuíto vinculables con dúas ou máis carreiras                |          978 |
+| Variación media do percentil por sexo entre primeira e última participación | −4,01 puntos |
+| Mediana da variación                                                        | −3,59 puntos |
+| Maior mellora individual observada                                          | 82,11 puntos |
+
+Os inscritos no circuíto obtiveron mellores postos relativos de media, pero isto non demostra que a inscrición sexa a causa do mellor rendemento. Para estudar a evolución individual empregamos o percentil dentro de cada carreira e sexo, xa que os percorridos non son iguais.
+
+Non se detectaron participacións repetidas entre os corredores por proba cuxa identidade puido vincularse. Por iso non podemos comparar a súa evolución coa dos inscritos no circuíto. Tampouco podemos confirmar a repetición dos rexistros `solo_carrera`.
+
+As táboas, gráficas e explicacións completas están no [notebook de análise](notebooks/analisis_participacion_rendimiento.ipynb).
+
+## 9. Entregas segundo o destinatario
+
+| Destinatario                                              | Contido e protección                                                                                                                                      |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Prensa municipal](output/prensa/README.md)               | Participación agregada por carreira, sexo e categoría xeneralizada. Elimínanse as celas con menos de cinco participantes.                                 |
+| [Investigación deportiva](output/investigacion/README.md) | Participacións pseudonimizadas, categorías xeneralizadas e supresión de grupos con k inferior a 5. Suprimíronse 29 filas na entrega documentada.          |
+| [Organización](output/organizacion/README.md)             | Información operativa de carreira, dorsal, posto e inscrición. Non inclúe nomes, pero o dorsal pode identificar unha persoa e require acceso restrinxido. |
+
+A entrega de investigación non debe combinarse con datos identificativos. A entrega de organización non é unha publicación pública e debe almacenarse con acceso restrinxido e cifrado. A existencia destes ficheiros no repositorio non substitúe a revisión dos permisos de acceso antes da entrega.
+
+## 10. Traballos complementarios
+
+### 10.1. Extracción histórica de 2025
 
 ```bash
-CHAVE_PERSOA=tu_clave_secreta_aqui
+python scripts/scrape_results.py --periodo anterior
 ```
 
-4. Executar:
+Este comando selecciona o ano anterior ao da execución. En decembro de 2026 permitiu descargar a edición de 2025. Nas primeiras dúas execucións producíronse erros de conexión que deixaron carreiras incompletas. Engadíronse reintentos e unha comprobación do estado da descarga para distinguir resultados completos e parciais.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python scripts/run_pipeline.py
-```
+| Carreira           | Resultados |
+| ------------------ | ---------: |
+| Torre de Hércules  |       1562 |
+| Matogrande-Xuxán   |        930 |
+| San Pedro de Visma |        646 |
+| Os Rosales         |        798 |
+| Volta a Oza        |        653 |
+| Ventorrillo        |        701 |
+| Novo Mesoiro       |        567 |
+| **Total**          |   **5857** |
 
-5. Comprobar que se xeneran os ficheiros en `data/raw/`, `data/interim/`, `data/clean/` e `output/`.
+O CSV obtido o 07/12/2026 contén 5.857 filas e 10 columnas. Non se detectaron valores nulos, filas duplicadas nin dorsais repetidos dentro dunha mesma carreira. O ficheiro gárdase localmente en `data/raw/resultados_2025.csv`.
 
-### Legalidade e protección de datos
+Esta extracción proporciona os datos necesarios para unha futura comparación entre edicións, pero non implica que o pipeline principal de 2026 procese automaticamente o histórico.
 
-- Explicar o `robots.txt` da web e o seu significado.
-- Comentar se non existe e que normas seguiron aplicándose.
-- Indicar o aviso legal da web e o apartado de protección de datos consultado.
-- Explicar que datos persoais aparecen, para que se usan e que medidas se aplican.
-- Describir a pseudonimización con HMAC-SHA256 e o uso dunha chave secreta gardada en `.env` e non subida ao repositorio.
+Máis información: [Extracción histórica](docs/extraccion_historica.md).
 
-### Informe de calidade e decisións de limpeza
-
-- Recoller un informe con problemas detectados por carreira.
-- Indicar dimensión afectada: completitude, validez, consistencia, unicidade ou exactitude.
-- Describir as decisións tomadas sobre:
-  - tempos baleiros ou imposibles;
-  - columnas mesturadas (`posto por sexo`, `posto por categoría`);
-  - categorías especiais (`Especial`, `Sin categoría`);
-  - duplicados e valores equivalentes con formato distinto.
-- Explicar que se marcou e que se decidiu conservar, transformar ou descartar.
-
-### Decisións de integración
-
-- Explicar como se ligaron as persoas entre carreiras.
-- Describir a prioridade da decisión:
-  - lista de inscritos → dorsal fixo;
-  - dorsal fiable → dorsal;
-  - dorsal non fiable → nome normalizado;
-  - caso dubidoso → rexistro especial e revisión manual.
-- Explicar os principais erros de ligazón:
-  - falsos positivos;
-  - falsos negativos;
-  - casos dubidosos detectados.
-- Indicar a estratégia final adoptada e o número de casos duros que quedaron sen resolución.
-
-### Entregas para cada destinatario
-
-- Describir o contenido de cada entrega en `output/` e o público ao que vai dirixida.
-- Explicar en cada caso:
-  - que datos contén;
-  - que nivel de agregación ou anonimización aplica;
-  - por que esa versión é adecuada para ese destinatario.
-
-### Partes opcionais realizadas
-
-- Indicar calquera traballo complementario realizado, como:
-  - notebooks extra;
-  - ficheiros auxiliares;
-  - análises exploratorias;
-  - informes adicionais;
-  - scripts de apoio.
-
-#### O1. Meteoroloxía
-
-- Obtede o tempo de cada día de carreira (temperatura e precipitación) dunha fonte aberta, por exemplo MeteoGalicia, e gardádeo en `data/externos/`.
-- Integrádeo na táboa `carreiras.csv`.
-- Respondede: inflúe a choiva na participación, sobre todo na de quen corre por proba? Inflúe a temperatura nos tempos?
-- Con poucas carreiras, a resposta honesta pode ser que non se pode concluír. Explicade por que.
-
-
-
-## EXTRA | Extracción dos resultados da San Silvestre da Coruña
-
-### Obxectivo e implementación
-
-Desenvolveuse un proceso automatizado para obter os resultados da San Silvestre da Coruña a partir da páxina web oficial da competición. O obxectivo é facilitar a descarga e conservación dos datos de participación e clasificación, permitindo repetir o proceso sen necesidade de realizar a extracción manualmente.
-
-A implementación estrutúrase en tres módulos independentes:
-
-- `scripts/scrape_results_sansilvestre.py`: punto de entrada do proceso, encargado de iniciar a extracción e gardar os resultados.
-- `src/navigation_sansilvestre.py`: xestiona as peticións HTTP, a conexión coa páxina web e os tempos de espera entre peticións.
-- `src/results_sansilvestre.py`: encárgase de interpretar o contido HTML, extraer os datos dos participantes e percorrer as distintas páxinas da clasificación.
-
-Os datos obtidos gárdanse en formato CSV en `data/raw/resultados_san_silvestre.csv`.
-
-### Estrutura dos datos
-
-O ficheiro xerado contén sete variables:
-
-| Variable | Descrición |
-|---|---|
-| `puesto` | Posición na clasificación xeral |
-| `dorsal` | Número de dorsal do participante |
-| `nombre` | Nome |
-| `apellidos` | Apelidos |
-| `puesto_sexo` | Posición na clasificación por sexo |
-| `puesto_categoria` | Posición na clasificación por categoría |
-| `tiempo` | Tempo rexistrado na proba |
-
-### Execución e validación
-
-A extracción pode reproducirse desde o directorio raíz do proxecto mediante:
+### 10.2. San Silvestre da Coruña
 
 ```bash
 python scripts/scrape_results_sansilvestre.py
+python scripts/clean_sansilvestre.py
+python -m scripts.link_san_silvestre
 ```
 
-Na execución de validación, o proceso percorreu 215 páxinas da clasificación e obtivo un total de 5.366 rexistros, que se almacenaron en data/raw/resultados_san_silvestre.csv.
+O último comando require tamén os resultados integrados de Coruña Corre e o segredo HMAC configurado. O cruzamento emprega a mesma normalización de nomes e o mesmo segredo para as dúas fontes, tratando as coincidencias de forma conservadora.
 
-Realizáronse as seguintes comprobacións sobre o ficheiro xerado:
+Na extracción documentada percorréronse 215 páxinas e obtivéronse 5.366 rexistros con sete variables. Non se detectaron nulos nin dorsais ou postos duplicados. Detectáronse cinco postos ausentes na secuencia de clasificación, que deben contrastarse coa fonte antes de atribuír a súa causa ao scraper.
 
-- Non se detectaron valores nulos nas sete variables.
-- Non se atoparon dorsais duplicados.
-- Non se atoparon postos duplicados.
-- Os 5.366 tempos presentan o formato esperado `HH:MM:SS`.
-- Obtivéronse 5.366 dorsais e postos únicos.
+Os resultados brutos gárdanse en `data/raw/resultados_san_silvestre.csv` e os limpos en `data/clean/san_silvestre/resultados_san_silvestre.parquet`. O cruzamento xera ficheiros e resumos locais en `data/processed/`.
 
-A clasificación abrangue os postos comprendidos entre o 1 e o 5.371. Detectáronse cinco postos ausentes (2.119, 4.224, 4.577, 4.611 e 4.990), cuxa ausencia debe contrastarse coa fonte orixinal antes de determinar se responde á propia clasificación ou a unha limitación da extracción.
+### 10.3. Regulamento
 
-### Limitacións
+Consultamos o regulamento oficial de 2026 para coñecer as categorías, distancias, condicións de participación e normas de clasificación. A información recollida está en [docs/reglamento.md](docs/reglamento.md). A consulta do regulamento non equivale a unha reconstrución validada da clasificación xeral.
 
-A extracción depende da dispoñibilidade da páxina web de resultados e da estabilidade da súa estrutura HTML. Cambios no deseño da páxina ou no sistema de paginación poderían requirir modificacións no código.
+## 11. Validación, limitacións e conclusións
 
-Tamén é importante comprobar que se percorren todas as páxinas da clasificación e que non se gardan resultados parciais como se fosen unha descarga completa.
+Para executar as probas automatizadas:
 
-
-## EXTRA | Extracción da edición anterior
-
-## EXTRA | Extracción da edición anterior
-
-Desenvolveuse un proceso automatizado para recuperar os resultados da edición anterior da San Silvestre da Coruña, correspondente ao ano 2025. A extracción abrangue as sete carreiras que forman parte do circuíto e permite conservar os resultados históricos para a súa posterior análise.
-
-A última descarga completa realizouse o 07/12/2026 e permitiu obter un total de **5.857 resultados**, almacenados no ficheiro `data/raw/resultados_2025.csv`. O proceso percorre as distintas páxinas de resultados e incorpora mecanismos de control para detectar posibles interrupcións durante a descarga.
-
-Durante as primeiras execucións identificáronse erros de conexión que provocaban que algunhas carreiras quedasen incompletas. Para solucionar este problema, engadíronse reintentos nas peticións HTTP e unha comprobación do estado de cada descarga. Deste xeito, o proceso permite distinguir entre extraccións completas e incompletas, evitando interpretar automaticamente os resultados parciais como unha descarga satisfactoria.
-
-Unha vez completada a extracción, realizouse unha validación dos datos mediante pandas. O ficheiro resultante contén **5.857 filas e 10 columnas**, sen valores nulos nin filas duplicadas. Tampouco se detectaron dorsais repetidos dentro dunha mesma carreira, tendo en conta que un mesmo participante pode aparecer en distintas probas do circuíto.
-
-Ademais, adaptáronse as probas existentes á busca de edicións por ano e incorporáronse novos casos para verificar as descargas completas e incompletas, así como os fallos durante a obtención das páxinas de resultados. Tamén se comprobou que o resumo distingue correctamente os distintos estados das descargas. A execución da suite automatizada finalizou correctamente, con 10 probas superadas.
-
-O ficheiro CSV non se incorpora ao repositorio, xa que contén datos persoais dos participantes. Consérvase localmente no directorio `data/raw/`.
-
-Para coñecer os detalles da implementación, o procedemento de extracción, as comprobacións realizadas e as limitacións identificadas, consultar a documentación específica: [Extracción histórica](docs/extraccion_historica.md).
-
-#### O4. Clasificación do circuíto
-
-- Calculade a clasificación do circuíto aplicando as normas de puntuación do regulamento.
-- Descargade a clasificación que publica a web e comparádea coa vosa persoa a persoa.
-- Explicade as diferenzas que atopedes: erros vosos, casos que o regulamento non deixa claros ou posibles erros da clasificación publicada.
-
-### Presentación
-
-- Incluir o enlace á presentación final en `presentacion/`:
-
-```text
-presentacion/
-├── ...
+```bash
+python -m pytest -v
 ```
 
-- Se a presentación está no repositorio, indicar a ruta exacta e un resumo do que contén.
+Na validación da extracción histórica do 07/12/2026 superáronse as dez probas existentes nese momento. As probas comproban a navegación, a extracción e o tratamento de descargas completas e incompletas. Este resultado corresponde á execución documentada, non a unha nova execución de todo o pipeline.
 
-### Reparto do traballo
+As principais limitacións son a dependencia da dispoñibilidade e estrutura das webs, os casos de identidade que non se poden resolver con seguridade e as diferenzas de distancia e dificultade entre carreiras. Se se esgotan os reintentos, poden conservarse resultados parciais, polo que é necesario revisar o resumo antes de utilizar os datos. Os grupos pequenos tamén poden producir porcentaxes pouco representativas.
 
-- Indicar que fixo cada persoa do grupo.
-- Incluir ligazóns ás issues, ramas e pull requests relevantes.
-- Exemplo:
+O traballo permite pasar dos resultados publicados nas webs a táboas preparadas para analizar a participación e o rendemento. A análise mostra diferenzas entre tipos de inscrición e unha tendencia xeral de descenso da participación, pero non permite establecer relacións causais. A extracción de 2025 e o cruzamento coa San Silvestre amplían as posibilidades de análise.
 
-```text
-Ana: issue #12, rama ana/feature-scraping, PR #23
-Berto: issue #15, rama berto/quality-report, PR #24
-...
-```
+A comparación completa entre edicións, a reconstrución da clasificación do circuíto e a análise da influencia meteorolóxica non se presentan aquí como resultados validados, ao non estar documentados na versión revisada.
 
-Se non se dispón de números definitivos, deixar os marcadores como placeholders para completar ao final do proxecto.
+## 12. Documentación e traballo en equipo
 
-### Uso da IA
+- [Estrutura da web e navegación](docs/estrutura_web.md)
+- [Regulamento](docs/reglamento.md)
+- [Extracción histórica](docs/extraccion_historica.md)
+- [Exploración de inscritos](notebooks/scrapping_inscritos.ipynb)
+- [Análise de participación e rendemento](notebooks/analisis_participacion_rendimiento.ipynb)
 
-- Explicar cando se usou IA no proxecto: para axuda na análise, organización do código, redacción de explicacións, depuración ou revisión de textos.
-- Indicar que a IA non substituíu a decisión final do grupo e que o código e os resultados foron revisados polo equipo.
-- Se se usaron prompts ou ferramentas concretas, mencionalos de forma breve.
+O equipo organizou o traballo mediante issues, ramas e pull requests. As tarefas e as contribucións individuais poden consultarse no historial do repositorio. Paula Vargas encargouse, entre outras tarefas, da [revisión do regulamento (#7)](https://github.com/estevo97/coruna-corre-analise/issues/7), da [extracción histórica (#16)](https://github.com/estevo97/coruna-corre-analise/issues/16), integrada mediante a [PR #32](https://github.com/estevo97/coruna-corre-analise/pull/32), e da [documentación final (#13)](https://github.com/estevo97/coruna-corre-analise/issues/13).
 
-## 12. Colaboración
+- [Issues do proxecto](https://github.com/estevo97/coruna-corre-analise/issues?q=is%3Aissue)
+- [Pull requests integradas](https://github.com/estevo97/coruna-corre-analise/pulls?q=is%3Apr+is%3Amerged)
+- [Historial de commits](https://github.com/estevo97/coruna-corre-analise/commits/main/)
 
-O proxecto xestionarase seguindo boas prácticas de desenvolvemento con GitHub:
+Utilizouse IA como apoio na revisión de código, na resolución de dúbidas e na organización e redacción da documentación. Os resultados da extracción histórica proceden das execucións e comprobacións reais documentadas.
 
-- issues para tarefas e seguimento;
-- ramas por funcionalidade ou problema;
-- pull requests con revisión de código;
-- commits claros e documentación mínima do cambio.
+## 13. Uso dos datos
 
-## 13. Licenza
-
-Consultar a licenza do proxecto segundo corresponda.f
+O repositorio ten finalidade académica. Non se inclúe unha licenza específica na versión revisada. A publicación dos resultados orixinais na web non implica que se poidan redistribuír libremente os datos persoais. As entregas deben utilizarse unicamente para a finalidade e o destinatario previstos.
