@@ -389,11 +389,62 @@ python scripts/run_pipeline.py
 - Respondede: inflúe a choiva na participación, sobre todo na de quen corre por proba? Inflúe a temperatura nos tempos?
 - Con poucas carreiras, a resposta honesta pode ser que non se pode concluír. Explicade por que.
 
-#### O2. San Silvestre
 
-- Descargade a clasificación da última edición da San Silvestre da Coruña (`sansilvestrecoruna.com`), coas mesmas boas prácticas.
-- Ligade as persoas co circuíto. Non hai ningunha clave común: usade o nome normalizado (por exemplo, a través do mesmo código HMAC) e explicade os erros posibles.
-- Respondede: cantas persoas da San Silvestre correron despois algunha carreira do circuíto? Cantas se inscribiron no circuíto? Como son por sexo e idade?
+
+## EXTRA | Extracción dos resultados da San Silvestre da Coruña
+
+### Obxectivo e implementación
+
+Desenvolveuse un proceso automatizado para obter os resultados da San Silvestre da Coruña a partir da páxina web oficial da competición. O obxectivo é facilitar a descarga e conservación dos datos de participación e clasificación, permitindo repetir o proceso sen necesidade de realizar a extracción manualmente.
+
+A implementación estrutúrase en tres módulos independentes:
+
+- `scripts/scrape_results_sansilvestre.py`: punto de entrada do proceso, encargado de iniciar a extracción e gardar os resultados.
+- `src/navigation_sansilvestre.py`: xestiona as peticións HTTP, a conexión coa páxina web e os tempos de espera entre peticións.
+- `src/results_sansilvestre.py`: encárgase de interpretar o contido HTML, extraer os datos dos participantes e percorrer as distintas páxinas da clasificación.
+
+Os datos obtidos gárdanse en formato CSV en `data/raw/resultados_san_silvestre.csv`.
+
+### Estrutura dos datos
+
+O ficheiro xerado contén sete variables:
+
+| Variable | Descrición |
+|---|---|
+| `puesto` | Posición na clasificación xeral |
+| `dorsal` | Número de dorsal do participante |
+| `nombre` | Nome |
+| `apellidos` | Apelidos |
+| `puesto_sexo` | Posición na clasificación por sexo |
+| `puesto_categoria` | Posición na clasificación por categoría |
+| `tiempo` | Tempo rexistrado na proba |
+
+### Execución e validación
+
+A extracción pode reproducirse desde o directorio raíz do proxecto mediante:
+
+```bash
+python scripts/scrape_results_sansilvestre.py
+```
+
+Na execución de validación, o proceso percorreu 215 páxinas da clasificación e obtivo un total de 5.366 rexistros, que se almacenaron en data/raw/resultados_san_silvestre.csv.
+
+Realizáronse as seguintes comprobacións sobre o ficheiro xerado:
+
+- Non se detectaron valores nulos nas sete variables.
+- Non se atoparon dorsais duplicados.
+- Non se atoparon postos duplicados.
+- Os 5.366 tempos presentan o formato esperado `HH:MM:SS`.
+- Obtivéronse 5.366 dorsais e postos únicos.
+
+A clasificación abrangue os postos comprendidos entre o 1 e o 5.371. Detectáronse cinco postos ausentes (2.119, 4.224, 4.577, 4.611 e 4.990), cuxa ausencia debe contrastarse coa fonte orixinal antes de determinar se responde á propia clasificación ou a unha limitación da extracción.
+
+### Limitacións
+
+A extracción depende da dispoñibilidade da páxina web de resultados e da estabilidade da súa estrutura HTML. Cambios no deseño da páxina ou no sistema de paginación poderían requirir modificacións no código.
+
+Tamén é importante comprobar que se percorren todas as páxinas da clasificación e que non se gardan resultados parciais como se fosen unha descarga completa.
+
 
 #### O3. Edición anterior do circuíto
 
