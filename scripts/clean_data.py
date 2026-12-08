@@ -12,10 +12,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
 RAW_INSCRITOS_DIR = RAW_DIR / "inscritos"
-CLEAN_DIR = PROJECT_ROOT / "data" / "clean"
+CLEAN_DIR = PROJECT_ROOT / "data" / "clean" / "primer_filtro"
+CLEAN_DIR_INC = PROJECT_ROOT / "data" / "clean" / "primer_filtro_incidencias"
 
 INSCRITOS_FILE = CLEAN_DIR / "inscritos.csv"
-INCIDENCIAS_FILE = CLEAN_DIR / "incidencias_duplicados.csv"
+INCIDENCIAS_FILE = CLEAN_DIR_INC / "incidencias_duplicados.csv"
 
 YEAR = 2026
 
@@ -191,12 +192,6 @@ def cargar_inscritos():
 
     CLEAN_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Gardar inscritos.
-    dataframe.to_csv(
-        INSCRITOS_FILE,
-        index=False,
-        encoding="utf-8-sig",
-    )
 
     # Gardar Parquet.
     dataframe.to_parquet(
@@ -208,7 +203,10 @@ def cargar_inscritos():
         "Total: %s participantes extraídos.",
         len(dataframe),
     )
-    logging.info("CSV de inscritos gardado en: %s", INSCRITOS_FILE)
+    logging.info(
+    "Parquet de inscritos gardado en: %s",
+    INSCRITOS_FILE.with_suffix(".parquet"),
+    )
 
     # Detectar e gardar incidencias.
     incidencias = detectar_incidencias(dataframe)
@@ -219,10 +217,6 @@ def cargar_inscritos():
         encoding="utf-8-sig",
     )
 
-    incidencias.to_parquet(
-        INCIDENCIAS_FILE.with_suffix(".parquet"),
-        index=False,
-    )
 
     logging.info(
         "Total: %s incidencias detectadas.",
@@ -251,7 +245,7 @@ def limpiar_resultados(year):
     """Limpa os resultados dunha edición e garda o CSV limpo."""
 
     input_file = RAW_DIR / f"resultados_{year}.csv"
-    output_file = CLEAN_DIR / f"resultados_{year}.csv"
+    output_file = CLEAN_DIR / f"resultados_{year}.parquet"
 
     if not input_file.exists():
         raise FileNotFoundError(
@@ -313,13 +307,6 @@ def limpiar_resultados(year):
     # Crear o directorio de saída se non existe.
     CLEAN_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Gardar resultados limpos.
-    dataframe.to_csv(
-        output_file,
-        index=False,
-        encoding="utf-8-sig",
-    )
-
     # Guardar Parquet.
     dataframe.to_parquet(
         output_file.with_suffix(".parquet"),
@@ -345,7 +332,7 @@ def limpiar_resultados(year):
         "Tipo de tempo: %s",
         dataframe["tiempo"].dtype,
     )
-    logging.info("CSV de resultados gardado en: %s", output_file)
+    logging.info("Parquet de resultados gardado en: %s", output_file)
 
     return dataframe
 

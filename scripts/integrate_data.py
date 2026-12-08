@@ -13,18 +13,24 @@ from pathlib import Path
 
 import pandas as pd
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+# Directorios
 CLEAN_DIR = PROJECT_ROOT / "data" / "clean"
+PRIMER_FILTRO_DIR = CLEAN_DIR / "primer_filtro"
+INTEGRACION_DIR = CLEAN_DIR / "integracion"
+INCIDENCIAS_DIR = CLEAN_DIR / "integracion_incidencias"
 
-INSCRITOS_FILE = CLEAN_DIR / "inscritos.parquet"
-RESULTADOS_FILE = CLEAN_DIR / "resultados_2026.parquet"
+# Datos de entrada
+INSCRITOS_FILE = PRIMER_FILTRO_DIR / "inscritos.parquet"
+RESULTADOS_FILE = PRIMER_FILTRO_DIR / "resultados_2026.parquet"
 
-INTEGRADOS_FILE = CLEAN_DIR / "resultados_integrados_2026.parquet"
-SEN_INSCRITO_FILE = CLEAN_DIR / "resultados_sen_inscrito_2026.parquet"
-DUBIDOSOS_FILE = CLEAN_DIR / "resultados_dubidosos_identidade_2026.parquet"
-DORSAIS_CERO_FILE = CLEAN_DIR / "auditoria_dorsais_cero_2026.csv"
-INCIDENCIAS_FILE = CLEAN_DIR / "incidencias_integracion_2026.txt"
+# Datos de salida
+INTEGRADOS_FILE = INTEGRACION_DIR / "resultados_integrados_2026.parquet"
+SEN_INSCRITO_FILE = INTEGRACION_DIR / "resultados_sen_inscrito_2026.parquet"
+DUBIDOSOS_FILE = INTEGRACION_DIR / "resultados_dubidosos_identidade_2026.parquet"
+
+DORSAIS_CERO_FILE = INCIDENCIAS_DIR / "auditoria_dorsais_cero_2026.csv"
+INCIDENCIAS_FILE = INCIDENCIAS_DIR / "incidencias_integracion_2026.txt"
 
 
 def normalizar_nombre(nombre, apellidos):
@@ -435,7 +441,8 @@ def integrar_datos(inscritos, resultados):
 def gardar_resultados(integrados, dubidosos, sen_inscrito, comprobacion_cero):
     """Garda as táboas intermedias e a auditoría de dorsais cero."""
 
-    CLEAN_DIR.mkdir(parents=True, exist_ok=True)
+    INTEGRACION_DIR.mkdir(parents=True, exist_ok=True)
+    INCIDENCIAS_DIR.mkdir(parents=True, exist_ok=True)
 
     integrados.to_parquet(INTEGRADOS_FILE, index=False)
     dubidosos.to_parquet(DUBIDOSOS_FILE, index=False)
@@ -450,6 +457,7 @@ def gardar_resultados(integrados, dubidosos, sen_inscrito, comprobacion_cero):
     print(f"Auditoría de dorsais cero gardada en: {DORSAIS_CERO_FILE}")
 
 
+
 def xerar_informe(resultados, inscritos, integrados, dubidosos,
                    sen_inscrito, comprobacion_cero):
     """Xera un informe coas comprobacións e incidencias da integración."""
@@ -457,9 +465,12 @@ def xerar_informe(resultados, inscritos, integrados, dubidosos,
     total = len(resultados)
     inscritos_circuito = int(integrados["inscrito_circuito"].sum())
 
+    # Contar inscritos orixinais con dorsal 0, sen duplicalos polos candidatos.
+    dorsais_inscritos = inscritos["dorsal"].astype("string").str.strip()
+    total_dorsais_cero = int(dorsais_inscritos.eq("0").sum())
+
     motivos = (
-        dubidosos["motivo_incidencia"]
-        .value_counts(dropna=False)
+        dubidosos["motivo_incidencia"].value_counts(dropna=False)
         if not dubidosos.empty
         else pd.Series(dtype="int64")
     )
@@ -484,7 +495,7 @@ def xerar_informe(resultados, inscritos, integrados, dubidosos,
         f"Resultados de persoas non inscritas: {len(sen_inscrito)}",
         f"Rexistros identificables: {total - len(dubidosos)}",
         f"Rexistros dubidosos: {len(dubidosos)}",
-        f"Inscritos con dorsal 0: {len(comprobacion_cero)}",
+        f"Inscritos con dorsal 0: {total_dorsais_cero}",
         "",
         "INCIDENCIAS POR TIPO",
     ]
@@ -513,6 +524,7 @@ def xerar_informe(resultados, inscritos, integrados, dubidosos,
         encoding="utf-8",
     )
     print(f"Informe gardado en: {INCIDENCIAS_FILE}")
+
 
 
 def main():
