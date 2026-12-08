@@ -1,5 +1,7 @@
 # Coruña Corre
 
+## Autores: Estevo Arias, Carolina Mesa e Paula Vargas
+
 ## 1. Obxectivos e alcance
 
 O obxectivo é construír un proceso reproducible que permita estudar a participación e o rendemento deportivo, distinguindo entre as persoas inscritas no circuíto completo e as que corren por proba. Tamén buscamos preparar entregas adaptadas a diferentes destinatarios sen divulgar información persoal innecesaria.
